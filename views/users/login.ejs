@@ -1,0 +1,42 @@
+<%- include("../includes/header", { pageTitle: "Wanderlust | Login", activePage: "login" }) %>
+
+<div class="container page-wrap">
+    <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-7">
+            <div class="form-card">
+                <h2 class="form-title">Login to Wanderlust</h2>
+                <p class="form-subtitle">Welcome back! Enter your credentials to continue.</p>
+
+                <form action="/login" method="POST" class="needs-validation" novalidate>
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <input
+                            id="username"
+                            name="username"
+                            type="text"
+                            class="form-control"
+                            required
+                        />
+                        <div class="invalid-feedback">Please enter your username.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="password" class="form-label">Password</label>
+                        <input
+                            id="password"
+                            name="password"
+                            type="password"
+                            class="form-control"
+                            required
+                        />
+                        <div class="invalid-feedback">Please enter your password.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-brand w-100">Login</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include("../includes/footer") %>

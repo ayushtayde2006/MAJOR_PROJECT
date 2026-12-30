@@ -1,25 +1,136 @@
+<%- include("../includes/header", { pageTitle: "Wanderlust | " + listing.title, activePage: "listings" }) %>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wanderlust</title>
-</head>
-<body>
-    <h3>Listing Details :</h3>
-    <ul>
-        <li><%= listing.title %></li>
-        <li><%= listing.description %></li>
-        <li>&#8377;<%= listing.price.toLocaleString("en-IN") %></li>
-        <li><%= listing.location %></li>
-        <li><%= listing.country %></li>
-    </ul>
-    <br/>
-    <a href="/listings/<%=listing._id%>/edit">Edit this Listing</a>
-<br><br>
-<form method ="POST" action="/listings/<%=listing._id%>?_method=DELETE">
-    <button>Delete this listing</button>
-</form>
-</body>
-</html>
+<div class="container page-wrap">
+    <div class="row justify-content-center">
+        <div class="col-xl-8 col-lg-9">
+            <article class="show-card">
+                <img
+                    src="<%= listingImage(listing) %>"
+                    class="show-img"
+                    alt="<%= listing.title %>"
+                />
+                <div class="show-body">
+                    <h1><%= listing.title %></h1>
+                    <% if (listing.owner) { %>
+                        <p class="text-muted small mb-2">Owned by <i><%= listing.owner.username %></i></p>
+                    <% } %>
+                    <p class="show-location">
+                        <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                        <%= listing.location %><%= listing.location && listing.country ? ", " : "" %><%= listing.country %>
+                    </p>
+                    <p class="show-price">
+                        <%= formatPrice(listing.price) %> <span>/ night</span>
+                    </p>
+                    <p class="show-description"><%= listing.description %></p>
+                    <% if (typeof currUser !== 'undefined' && currUser && listing.owner && listing.owner._id.equals(currUser._id)) { %>
+                        <div class="show-actions">
+                            <a href="/listings/<%= listing._id %>/edit" class="btn btn-edit">Edit Listing</a>
+                            <form class="delete-form" method="POST" action="/listings/<%= listing._id %>?_method=DELETE">
+                                <button type="submit" class="btn btn-delete">Delete Listing</button>
+                            </form>
+                        </div>
+                    <% } %>
+                </div>
+            </article>
+
+            <section class="reviews-section mt-4">
+                <% if (typeof currUser !== 'undefined' && currUser) { %>
+                    <hr class="mb-4" />
+                    <h4 class="reviews-heading mb-3">Leave a Review</h4>
+                    <form
+                        action="/listings/<%= listing._id %>/reviews"
+                        method="POST"
+                        class="needs-validation mb-4"
+                        novalidate
+                    >
+                        <div class="mb-3">
+                            <label for="rating" class="form-label">Rating</label>
+                            <input
+                                type="range"
+                                min="1"
+                                max="5"
+                                value="5"
+                                id="rating"
+                                name="review[rating]"
+                                class="form-range"
+                            />
+                        </div>
+                        <div class="mb-3">
+                            <label for="comment" class="form-label">Comments</label>
+                            <textarea
+                                name="review[comment]"
+                                id="comment"
+                                cols="30"
+                                rows="4"
+                                class="form-control"
+                                placeholder="Share your experience..."
+                                required
+                            ></textarea>
+                            <div class="invalid-feedback">Please add some comments for your review.</div>
+                        </div>
+                        <button type="submit" class="btn btn-outline-dark">Submit</button>
+                    </form>
+                <% } else { %>
+                    <p class="text-muted mb-3">
+                        <a href="/login">Log in</a> to leave a review.
+                    </p>
+                <% } %>
+
+                <% if (listing.reviews && listing.reviews.length > 0) { %>
+                    <hr class="mb-4" />
+                    <h4 class="reviews-heading mb-3">All Reviews</h4>
+                    <div class="row g-3">
+                        <% for (let review of listing.reviews) { %>
+                            <div class="col-md-6">
+                                <div class="card review-card h-100">
+                                    <div class="card-body d-flex flex-column justify-content-between">
+                                        <div>
+                                            <% if (review.author) { %>
+                                                <h6 class="card-title mb-2">@<%= review.author.username %></h6>
+                                            <% } %>
+                                            <div class="review-rating mb-2">
+                                                <% for (let i = 0; i < review.rating; i++) { %>
+                                                    <i class="fa-solid fa-star text-warning" aria-hidden="true"></i>
+                                                <% } %>
+                                                <span class="ms-1 text-muted small"><%= review.rating %> / 5</span>
+                                            </div>
+                                            <p class="card-text review-comment"><%= review.comment %></p>
+                                        </div>
+                                        <% if (typeof currUser !== 'undefined' && currUser && review.author && review.author._id.equals(currUser._id)) { %>
+                                            <form
+                                                class="mt-3"
+                                                method="POST"
+                                                action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE"
+                                            >
+                                                <button type="submit" class="btn btn-sm btn-dark">Delete</button>
+                                            </form>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            </div>
+                        <% } %>
+                    </div>
+                <% } %>
+            </section>
+
+            <section class="map-section mt-4">
+                <h4 class="reviews-heading mb-3">Where you'll be</h4>
+                <div id="map"></div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<script>
+    window.mapToken = "<%= typeof mapToken !== 'undefined' ? mapToken : '' %>";
+    window.listingData = <%- JSON.stringify({
+        title: listing.title,
+        location: listing.location,
+        coordinates: listing.geometry && Array.isArray(listing.geometry.coordinates) && listing.geometry.coordinates.length === 2
+            ? listing.geometry.coordinates
+            : [77.209, 28.6139],
+    }) %>;
+</script>
+<script src="/js/map.js"></script>
+
+<%- include("../includes/footer") %>

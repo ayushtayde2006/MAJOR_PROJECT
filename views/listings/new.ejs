@@ -1,38 +1,115 @@
+<%- include("../includes/header", { pageTitle: "Wanderlust | Add Listing", activePage: "new" }) %>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wanderlust - Add Listing</title>
-</head>
-<body>
+<div class="container page-wrap">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="form-card">
+                <h2 class="form-title">Create a New Listing</h2>
+                <p class="form-subtitle">Share a place travelers can book.</p>
 
-    <h3>Create a New Listing</h3>
+                <form method="POST" action="/listings" class="needs-validation" novalidate enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Title</label>
+                        <input
+                            id="title"
+                            name="listing[title]"
+                            placeholder="Add a catchy title"
+                            type="text"
+                            class="form-control"
+                            required
+                        />
+                        <div class="invalid-feedback">Please enter a title.</div>
+                    </div>
 
-    <form method="POST" action="/listings">
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea
+                            id="description"
+                            name="listing[description]"
+                            placeholder="Describe the stay, the view, and what guests will love"
+                            class="form-control"
+                            rows="4"
+                            required
+                        ></textarea>
+                        <div class="invalid-feedback">Please enter a description.</div>
+                    </div>
 
-        <input name="listing[title]" placeholder="enter title" type="text" />
-        <br /><br />
+                    <div class="mb-3">
+                        <label for="image" class="form-label">Upload Listing Image</label>
+                        <input
+                            id="image"
+                            name="listing[image]"
+                            type="file"
+                            class="form-control"
+                            accept="image/*"
+                            required
+                        />
+                        <div class="invalid-feedback">Please upload a listing image.</div>
+                    </div>
 
-        <textarea name="listing[description]" placeholder="enter description"></textarea>
-        <br /><br />
+                    <div class="mb-3">
+                        <label for="price" class="form-label">Price</label>
+                        <input
+                            id="price"
+                            name="listing[price]"
+                            placeholder="1500"
+                            type="number"
+                            min="0"
+                            step="1"
+                            class="form-control"
+                            required
+                        />
+                        <div class="invalid-feedback">Please enter a price.</div>
+                    </div>
 
-        <input name="listing[image]" placeholder="enter image URL/Link" type="text" />
-        <br /><br />
+                    <div class="mb-3">
+                        <label for="country" class="form-label">Country</label>
+                        <input
+                            id="country"
+                            name="listing[country]"
+                            placeholder="India"
+                            type="text"
+                            class="form-control"
+                            required
+                        />
+                        <div class="invalid-feedback">Please enter a country.</div>
+                    </div>
 
-        <input name="listing[price]" placeholder="enter price" type="number" />
-        <br /><br />
+                    <div class="mb-4">
+                        <label for="location" class="form-label">Location</label>
+                        <input
+                            id="location"
+                            name="listing[location]"
+                            placeholder="Jaipur, Rajasthan"
+                            type="text"
+                            class="form-control"
+                            required
+                        />
+                        <div class="invalid-feedback">Please enter a location.</div>
+                    </div>
 
-        <input name="listing[country]" placeholder="enter country" type="text" />
-        <br /><br />
+                    <div class="mb-4">
+                        <label for="category" class="form-label">Category</label>
+                        <select id="category" name="listing[category]" class="form-select">
+                            <option value="Trending" selected>Trending</option>
+                            <option value="Rooms">Rooms</option>
+                            <option value="Iconic Cities">Iconic Cities</option>
+                            <option value="Mountains">Mountains</option>
+                            <option value="Castles">Castles</option>
+                            <option value="Amazing Pools">Amazing Pools</option>
+                            <option value="Camping">Camping</option>
+                            <option value="Farms">Farms</option>
+                            <option value="Arctic">Arctic</option>
+                            <option value="Domes">Domes</option>
+                            <option value="Boats">Boats</option>
+                        </select>
+                    </div>
 
-        <input name="listing[location]" placeholder="enter location" type="text" />
-        <br /><br />
+                    <button type="submit" class="btn btn-brand w-100">Add Listing</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 
-        <button>Add</button>
-
-    </form>
-
-</body>
-</html>
+<%- include("../includes/footer") %>
